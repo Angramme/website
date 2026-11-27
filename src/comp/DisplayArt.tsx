@@ -166,7 +166,7 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         canvas: CAN,
         is_phone,
         safeAddEventListener,
-        darkmode: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches,
+        darkmode: true,  // the site is always dark
         getwinsize: () => {
             return [
                 CAN.width = CAN.offsetWidth | 0,
