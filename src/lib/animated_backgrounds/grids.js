@@ -2,7 +2,7 @@ import { createNoise3D } from 'simplex-noise';
 
 const noise_scale = .001;
 
-function pattern(ctx, noise, x, y, s, n, T){
+function pattern(ctx, noise, warp, x, y, s, n, T){
     // const cut1 = -.4;
     // const cut4 = .3;
     // const mid_cut = (cut1+cut4)/2;
@@ -16,11 +16,12 @@ function pattern(ctx, noise, x, y, s, n, T){
     if(nis > cut4) return;
     if(n > 0 && nis > cut3){
         const hs = s*.5;
-        ctx.strokeRect(x, y, s, s);
-        pattern(ctx, noise, x, y, hs, n-1, T+27);
-        pattern(ctx, noise, x+hs, y, hs, n-1, T+27);
-        pattern(ctx, noise, x, y+hs, hs, n-1, T+27);
-        pattern(ctx, noise, x+hs, y+hs, hs, n-1, T+27);
+        const [cx, cy] = warp(x+hs, y+hs);
+        ctx.strokeRect(cx-hs, cy-hs, s, s);
+        pattern(ctx, noise, warp, x, y, hs, n-1, T+27);
+        pattern(ctx, noise, warp, x+hs, y, hs, n-1, T+27);
+        pattern(ctx, noise, warp, x, y+hs, hs, n-1, T+27);
+        pattern(ctx, noise, warp, x+hs, y+hs, hs, n-1, T+27);
     }
     // else if(n > 0 && nis > cut2){
     //     const am = Math.min(Math.max((nis-cut2)/(cut3-cut2), 0), 1);
@@ -32,11 +33,12 @@ function pattern(ctx, noise, x, y, s, n, T){
     // }
     else{
         const ls = s*.3;
-        ctx.fillRect(x+ls, y+ls, s-2*ls, s-2*ls);
+        const [cx, cy] = warp(x+s*.5, y+s*.5);
+        ctx.fillRect(cx-s*.5+ls, cy-s*.5+ls, s-2*ls, s-2*ls);
     }
 }
 
-export default function grids({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition}){
+export default function grids({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, cells}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -51,7 +53,6 @@ export default function grids({canvas, safeAddEventListener, darkmode, getwinsiz
     safeAddEventListener("resize", onresize);
     onresize();
 
-    const SIZE = 120;
     
     let ENDLOOP = false;
     const draw = ()=>{
@@ -65,12 +66,13 @@ export default function grids({canvas, safeAddEventListener, darkmode, getwinsiz
 
         const T = Date.now()*.00005;
 
-        const padX = (can.width%SIZE)*.5;
-        const padY = (can.height%SIZE)*.5;
+        const { size: SIZE, xs, ys } = cells();
 
-        for(let x=.5*SIZE+padX; x<can.width-.5*SIZE; x += SIZE){
-            for(let y=.5*SIZE+padY; y<can.height-.5*SIZE; y += SIZE*(1+transition())){
-                pattern(ctx, noise3D, x-SIZE*.5, y-SIZE*.5, SIZE, 3, T);
+        for(const left of xs){
+            const x = left+.5*SIZE;
+            for(const top of ys){
+                const y = top+.5*SIZE;
+                pattern(ctx, noise3D, warp, x-SIZE*.5, y-SIZE*.5, SIZE, 3, T);
             }
         }
         

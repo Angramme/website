@@ -7,8 +7,8 @@ import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 function Inner({ children, disabled }: Readonly<{ children: React.ReactNode, disabled?: boolean }>) {
     return (
         <>
-            <ArrowOutwardIcon className={`text-[var(--accent)] ${disabled ? 'text-[var(--foreground)]' : ''} group-hover:text-[var(--foreground)]`} />
-            <span className='bg-black/5 dark:bg-white/5'>
+            <ArrowOutwardIcon fontSize="inherit" className={disabled ? 'text-[var(--foreground)]' : 'text-[var(--accent)]'} />
+            <span className='text-[var(--foreground)] md:text-[var(--art)] group-hover/link:text-[var(--accent)]'>
                 {children}
             </span>
         </>
@@ -23,7 +23,7 @@ export default function Llink({ href, onClick, target, children, disabled }: Rea
                 href={href}
                 onClick={onClick}
                 target={target}
-                className={`group ${disabled ? 'opacity-60' : 'hover:bg-[var(--accent)]'}`}
+                className={`group/link bg-[var(--background)] ${disabled ? 'opacity-60' : 'cursor-pointer'}`}
             >
                 <Inner disabled={disabled}>
                     {children}
@@ -32,7 +32,7 @@ export default function Llink({ href, onClick, target, children, disabled }: Rea
             :
             <span
                 onClick={onClick}
-                className={`group ${disabled ? 'opacity-60' : 'hover:bg-[var(--accent)]'}`}
+                className={`group/link bg-[var(--background)] ${disabled ? 'opacity-60' : 'cursor-pointer'}`}
             >
                 <Inner disabled={disabled}>
                     {children}

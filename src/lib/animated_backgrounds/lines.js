@@ -1,6 +1,6 @@
 
 
-export default function lines({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition}){
+export default function lines({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, cells}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -14,7 +14,6 @@ export default function lines({canvas, safeAddEventListener, darkmode, getwinsiz
     safeAddEventListener("resize", onresize);
     onresize();
 
-    const SIZE = 90;
     
     let ENDLOOP = false;
     const draw = ()=>{
@@ -26,13 +25,14 @@ export default function lines({canvas, safeAddEventListener, darkmode, getwinsiz
         const T = Date.now();
         const X = can.width* (.5+.5*Math.sin(T*.00058));
         const Y = can.height* (.5+.5*Math.cos(T*.00069));
-        const padX = (can.width%SIZE)*.5;
-        const padY = (can.height%SIZE)*.5;
+        const { size: SIZE, xs, ys } = cells();
 
         ctx.strokeStyle = darkmode ? "white" : "black";
 
-        for(let x=.5*SIZE+padX; x<can.width-.5*SIZE; x += SIZE){
-            for(let y=.5*SIZE+padY; y<can.height-.5*SIZE; y += SIZE*(1+transition())){
+        for(const left of xs){
+            const x = left+.5*SIZE;
+            for(const top of ys){
+                const y = top+.5*SIZE;
 
                 ctx.beginPath();
                 let u = X-x;
@@ -46,8 +46,9 @@ export default function lines({canvas, safeAddEventListener, darkmode, getwinsiz
                 const mixlen = mix*.5+.5;
                 u *= invlen*mixlen;
                 v *= invlen*mixlen;
-                ctx.moveTo(x-u, y-v);
-                ctx.lineTo(x+u, y+v);
+                const [wx, wy] = warp(x, y);
+                ctx.moveTo(wx-u, wy-v);
+                ctx.lineTo(wx+u, wy+v);
                 ctx.stroke();
             }
         }

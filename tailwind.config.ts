@@ -15,4 +15,8 @@ export default {
     },
   },
   plugins: [],
+  // hover: styles only on devices that can hover, so tapped links on phones don't stick in their hover colours.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
 } satisfies Config;

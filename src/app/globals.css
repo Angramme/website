@@ -6,12 +6,17 @@
   --background: #ffffff;
   --foreground: #171717;
   --accent: rgb(37 99 235);
+  /* The art's apparent colour: black strokes at the art canvas's 55% opacity over --background. Keep in sync with
+     the opacity in DisplayArt.tsx. */
+  --art: #737373;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    /* White strokes at 55% over #0a0a0a. */
+    --art: #919191;
   }
 }
 

@@ -24,11 +24,12 @@ class Boid{
         this.dx = Math.cos(a);
         this.dy = Math.sin(a);
     }
-    draw(ctx){
+    draw(ctx, warp){
+        const [x, y] = warp(this.x, this.y);
         ctx.beginPath();
-        ctx.arc(this.x, this.y, BOID_R, 0, 3.14159*2);
-        ctx.moveTo(this.x, this.y);
-        ctx.lineTo(this.x+this.dx*14, this.y+this.dy*14);
+        ctx.arc(x, y, BOID_R, 0, 3.14159*2);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x+this.dx*14, y+this.dy*14);
         ctx.stroke();
     }
     update(dT, T, w, h, noise, nearest_boid){
@@ -73,7 +74,7 @@ class Boid{
     // }
 }
 
-export default function boids({canvas, safeAddEventListener, darkmode, getwinsize, isVisible}){
+export default function boids({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, warp}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -125,7 +126,7 @@ export default function boids({canvas, safeAddEventListener, darkmode, getwinsiz
                     }
                     return [ret.x, ret.y];
                 });
-            b.draw(ctx);
+            b.draw(ctx, warp);
         }
 
         // for(let x=0; x<can.width; x+= 50){

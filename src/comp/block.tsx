@@ -4,7 +4,7 @@
 export default function Block({ children, heading, nopad }: Readonly<{ heading?: string, children: React.ReactNode; nopad?: boolean }>) {
 
     return (
-        <div className="rounded-lg flex-grow h-full w-full bg-[var(--background)] sm:shadow-2xl sm:border border-black/10 dark:border-white/10 dark:shadow-white/15">
+        <div className="rounded-lg flex-grow h-full w-full bg-[var(--background)] sm:border border-black/10 dark:border-white/10">
 
             {
                 !heading ? null :

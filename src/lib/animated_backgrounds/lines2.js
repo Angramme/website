@@ -1,6 +1,6 @@
 import { createNoise3D } from 'simplex-noise';
 
-export default function lines2({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition}){
+export default function lines2({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, cells}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -19,7 +19,6 @@ export default function lines2({canvas, safeAddEventListener, darkmode, getwinsi
     safeAddEventListener("resize", onresize);
     onresize();
 
-    const SIZE = 90;
     
     let ENDLOOP = false;
     const draw = ()=>{
@@ -29,11 +28,12 @@ export default function lines2({canvas, safeAddEventListener, darkmode, getwinsi
         ctx.clearRect(0, 0, can.width, can.height);
         ctx.strokeStyle = darkmode ? "white" : "black";
         const T = Date.now();
-        const padX = (can.width%SIZE)*.5;
-        const padY = (can.height%SIZE)*.5;
+        const { size: SIZE, xs, ys } = cells();
 
-        for(let x=.5*SIZE+padX; x<can.width-.5*SIZE; x += SIZE){
-            for(let y=.5*SIZE+padY; y<can.height-.5*SIZE; y += SIZE*(1+transition())){
+        for(const left of xs){
+            const x = left+.5*SIZE;
+            for(const top of ys){
+                const y = top+.5*SIZE;
                 ctx.beginPath();
                 const A = .5*3.1415*noise3D(x*noise_scale, y*noise_scale, T*.0002);
                 const u = .4*SIZE*Math.cos(A);
@@ -41,8 +41,9 @@ export default function lines2({canvas, safeAddEventListener, darkmode, getwinsi
 
                 ctx.lineWidth = (1-transition())*((6+10)+10*noise3D(7+x*noise_scale*1.3, 4+y*noise_scale*1.7, 10+T*.00017));
 
-                ctx.moveTo(x-u, y-v);
-                ctx.lineTo(x+u, y+v);
+                const [wx, wy] = warp(x, y);
+                ctx.moveTo(wx-u, wy-v);
+                ctx.lineTo(wx+u, wy+v);
                 ctx.stroke();
             }
         }

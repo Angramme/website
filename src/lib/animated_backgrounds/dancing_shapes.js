@@ -1,16 +1,18 @@
 
 
 class Dancer{
-    constructor(draw, transition){
+    constructor(draw, transition, warp){
         this.seed = Math.random();
         this.scale = (Math.random()+1);
         this._draw = draw;
         this._transition = transition;
+        this._warp = warp;
     }
     draw(can, ctx, t){
         t *= .0001;
-        const x = can.width* (.5+.35*Math.sin(t*1.7 + Math.sin(t*this.seed)+this.seed*23.));
-        const y = can.height* (.5+.25*Math.sin(t*3.3 + Math.sin(t*this.seed*.8)+this.seed*13.));
+        const [x, y] = this._warp(
+            can.width* (.5+.35*Math.sin(t*1.7 + Math.sin(t*this.seed)+this.seed*23.)),
+            can.height* (.5+.25*Math.sin(t*3.3 + Math.sin(t*this.seed*.8)+this.seed*13.)));
         const scsc = Math.max(0, 1-this._transition());
         this._draw(ctx, 
             x, y + this.seed*(1-scsc)*200,
@@ -56,7 +58,7 @@ function randcolor(darmode){
     return darmode ? "white" : "black";
 }
 
-export default function dancing_shapes({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition}){
+export default function dancing_shapes({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -81,7 +83,7 @@ export default function dancing_shapes({canvas, safeAddEventListener, darkmode, 
         dancers.push(new Dancer(anyof([
             circle(randcolor(darkmode)),
             rectangle(randcolor(darkmode))
-        ]), transition));
+        ]), transition, warp));
     }
 
     let ENDLOOP = false;
