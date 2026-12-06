@@ -77,7 +77,8 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
     easeLens();
     // Where the art keeps clear of the page's text, instead of the text sitting on black boxes that cut the art: the
     // rects (canvas px: CSS px from the canvas's top-left) of every element marked data-art-avoid, padded, and further
-    // at the bottom to take in descenders hanging below a cap-trimmed box.
+    // at the bottom to take in descenders hanging below a cap-trimmed box. data-art-avoid="md" applies only from md, for
+    // blocks that only hold together at that layout.
     type Rect = { x: number, y: number, w: number, h: number };
     const AVOID_PAD = 6;
     const DESCENDER_PAD = .22;  // of the box's height
@@ -85,7 +86,9 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
     const avoidEls = [...document.querySelectorAll("[data-art-avoid]")];
     const measureAvoid = () => {
         const box = CAN.getBoundingClientRect();
+        const md = matchMedia("(min-width: 768px)").matches;
         avoidRects = avoidEls
+            .filter(el => md || (el as HTMLElement).dataset.artAvoid !== "md")
             .map(el => el.getBoundingClientRect())
             .filter(r => r.width && r.height)
             .map(r => ({
