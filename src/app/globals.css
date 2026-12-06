@@ -25,15 +25,6 @@
   --row: calc((100dvh - 2 * var(--margin) - 9 * var(--gap)) / 10);
   --col: calc((100vw - 2 * var(--margin) - var(--gap)) / 2);
   --title: min(calc(var(--row) / 0.71), calc((2 * var(--col) + var(--gap)) / 5.122));
-  /* One colour per column, Swiss-poster style, for the text (.column-ink) and the art (DisplayArt) alike. Column k's
-     colour runs to the middle of the gutter after it: --bk sits at margin + k × (column + gutter) − half a gutter. */
-  --c1: #ff2d20;  /* red */
-  --c2: #f2efe6;  /* paper white */
-  --c3: #ff8a00;  /* orange */
-  --c4: #ffd400;  /* yellow */
-  --c5: #2f7cf6;  /* blue */
-  --b1: calc(var(--margin) + var(--col) + var(--gap) / 2);
-  --columns: linear-gradient(to right, var(--c1) var(--b1), var(--c2) var(--b1));
 }
 @media (min-width: 768px) {
   .page-grid {
@@ -46,22 +37,7 @@
        hangs from a row. */
     --line: calc((var(--row) + var(--gap)) / 2);
     --title: min(calc(var(--row) / 0.71), calc((3 * var(--col) + 2 * var(--gap)) / 5.122));
-    --b2: calc(var(--margin) + 2 * (var(--col) + var(--gap)) - var(--gap) / 2);
-    --b3: calc(var(--margin) + 3 * (var(--col) + var(--gap)) - var(--gap) / 2);
-    --b4: calc(var(--margin) + 4 * (var(--col) + var(--gap)) - var(--gap) / 2);
-    --columns: linear-gradient(to right, var(--c1) var(--b1), var(--c2) var(--b1) var(--b2), var(--c3) var(--b2) var(--b3),
-      var(--c4) var(--b3) var(--b4), var(--c5) var(--b4));
   }
-}
-
-/* Text painted in its column's colour: the column bands, fixed to the viewport so they line up with the grid, show
-   through the glyphs. A word crossing a column line changes colour there. */
-.column-ink {
-  background-image: var(--columns);
-  background-attachment: fixed;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 body {

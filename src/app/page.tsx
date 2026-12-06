@@ -15,16 +15,16 @@ export default function Home() {
       <GridOverlay />
 
       {/* The art keeps clear of everything marked data-art-avoid (see DisplayArt), so text needs no box behind it. */}
-      <p data-art-avoid className="row-start-3 md:row-start-4 col-span-full md:col-span-2 self-start w-fit md:whitespace-nowrap text-xs md:text-[length:var(--caption)] leading-[1.3] column-ink [text-box:trim-both_cap_alphabetic]">
+      <p data-art-avoid className="row-start-3 md:row-start-4 col-span-full md:col-span-2 self-start w-fit md:whitespace-nowrap text-xs md:text-[length:var(--caption)] leading-[1.3] text-[var(--foreground)] md:text-[var(--art)] [text-box:trim-both_cap_alphabetic]">
         Founding engineer at Attention Engineering. <br className="max-md:hidden" />
         Prev. Citadel, Optiver, IBM Research. <br className="max-md:hidden" />
         CS MSc, ETH Zürich. <br className="max-md:hidden" />
         Math + CS BSc, Sorbonne Université.
       </p>
 
-      <h1 className="contents text-[length:var(--title)] font-medium leading-[0.9] tracking-[-0.045em]">
-        <span data-art-avoid className="row-start-1 col-span-full self-start w-fit -ml-[0.044em] column-ink [text-box:trim-both_cap_alphabetic]">Ozieblowski</span>
-        <span data-art-avoid className="row-start-2 col-span-full self-start w-fit -ml-[0.044em] column-ink [text-box:trim-both_cap_alphabetic]">Kacper</span>
+      <h1 className="contents text-[length:var(--title)] font-medium leading-[0.9] tracking-[-0.045em] text-[var(--foreground)] md:text-[var(--art)]">
+        <span data-art-avoid className="row-start-1 col-span-full self-start w-fit -ml-[0.044em] [text-box:trim-both_cap_alphabetic]">Ozieblowski</span>
+        <span data-art-avoid className="row-start-2 col-span-full self-start w-fit -ml-[0.044em] [text-box:trim-both_cap_alphabetic]">Kacper</span>
       </h1>
 
       {/* From md: column 1 split in two, contact then creative code, four links each on --line steps, so the first and
