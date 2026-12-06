@@ -77,8 +77,9 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
     easeLens();
     // Where the art keeps clear of the page's text, instead of the text sitting on black boxes that cut the art: the
     // rects (canvas px: CSS px from the canvas's top-left) of every element marked data-art-avoid, padded, and further
-    // at the bottom to take in descenders hanging below a cap-trimmed box. data-art-avoid="md" applies only from md, for
-    // blocks that only hold together at that layout.
+    // at the bottom to take in descenders hanging below a cap-trimmed box. The attribute takes space-separated flags:
+    // "md" applies only from md, for blocks that only hold together at that layout; "exact" skips the padding, for
+    // reserved areas drawn to the grid.
     type Rect = { x: number, y: number, w: number, h: number };
     const AVOID_PAD = 6;
     const DESCENDER_PAD = .22;  // of the box's height
@@ -88,15 +89,16 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         const box = CAN.getBoundingClientRect();
         const md = matchMedia("(min-width: 768px)").matches;
         avoidRects = avoidEls
-            .filter(el => md || (el as HTMLElement).dataset.artAvoid !== "md")
-            .map(el => el.getBoundingClientRect())
-            .filter(r => r.width && r.height)
-            .map(r => ({
-                x: r.left - box.left - AVOID_PAD,
-                y: r.top - box.top - AVOID_PAD,
-                w: r.width + 2 * AVOID_PAD,
-                h: r.height * (1 + DESCENDER_PAD) + 2 * AVOID_PAD,
-            }));
+            .map(el => ({ r: el.getBoundingClientRect(), flags: ((el as HTMLElement).dataset.artAvoid ?? "").split(" ") }))
+            .filter(({ r, flags }) => r.width && r.height && (md || !flags.includes("md")))
+            .map(({ r, flags }) => flags.includes("exact")
+                ? { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }
+                : {
+                    x: r.left - box.left - AVOID_PAD,
+                    y: r.top - box.top - AVOID_PAD,
+                    w: r.width + 2 * AVOID_PAD,
+                    h: r.height * (1 + DESCENDER_PAD) + 2 * AVOID_PAD,
+                });
         // From md, parts of the page's margin stay bare too: the whole left margin, the top margin over columns 1–3 and
         // the bottom margin under column 1, framing the text side. Unpadded, so the cells beside them stay free.
         const main = document.querySelector("main");

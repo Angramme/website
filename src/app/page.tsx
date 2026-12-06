@@ -29,6 +29,8 @@ export default function Home() {
 
       {/* From md, columns 1–2 of row 3 stay empty, a pause between the name and the caption: the art keeps clear of it. */}
       <div data-art-avoid="md" aria-hidden className="hidden md:block row-start-3 col-start-1 col-span-2" />
+      {/* And the first quarter of column 4 in row 1 (the art's first column of cells there). */}
+      <div data-art-avoid="md exact" aria-hidden className="hidden md:block row-start-1 col-start-4 w-1/4" />
 
       {/* From md: column 1 split in two, contact then creative code, four links each on --line steps, so the first and
           third links of each hang from the tops of rows 5 and 6. The art keeps clear of the whole block, not just each
