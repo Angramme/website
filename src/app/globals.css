@@ -16,12 +16,17 @@
 /* The page grid's measures, shared by main, GridOverlay and the art: 2 × 10 below md, 5 × 6 from md. From md the
    gutter grows with the viewport and the margin is two gutters, so the frame keeps its proportions on big screens.
    --row and --col are one field's height and width. --small is the link and label size: about a fifth of a row,
-   capped by the width so the longest link still fits its column on narrow screens. */
+   capped by the width so the longest link still fits its column on narrow screens.
+   --title is the name's size: each line fills a row from cap height (0.72em in Instrument Serif) to the deepest
+   descender (0.215em), 0.935em in all, with up to half a gutter to spare below; but no larger than lets
+   "Ozieblowski" (4.324em of ink, with the title's tracking) span exactly two columns. On most screens the width wins,
+   so the surname ends on column 2's right edge. */
 .page-grid {
   --gap: 1.5rem;
   --margin: 1.5rem;
   --row: calc((100dvh - 2 * var(--margin) - 9 * var(--gap)) / 10);
   --col: calc((100vw - 2 * var(--margin) - var(--gap)) / 2);
+  --title: min(calc((var(--row) + var(--gap) / 2) / 0.935), calc((2 * var(--col) + var(--gap)) / 4.324));
 }
 @media (min-width: 768px) {
   .page-grid {
