@@ -16,6 +16,9 @@ function distsq(x, y, u, v){
 }
 
 const BOID_R = 10;
+// Boids keep clear of the page's text: they steer away within TEXT_RANGE px of it and fade out over the last FADE px.
+const TEXT_RANGE = 120;
+const FADE = 40;
 class Boid{
     constructor(x, y){
         this.x = x;
@@ -24,15 +27,17 @@ class Boid{
         this.dx = Math.cos(a);
         this.dy = Math.sin(a);
     }
-    draw(ctx, warp){
+    draw(ctx, warp, clearance){
         const [x, y] = warp(this.x, this.y);
+        ctx.globalAlpha = Math.min(1, Math.max(0, (clearance(x, y)-BOID_R)/FADE));
         ctx.beginPath();
         ctx.arc(x, y, BOID_R, 0, 3.14159*2);
         ctx.moveTo(x, y);
         ctx.lineTo(x+this.dx*14, y+this.dy*14);
         ctx.stroke();
+        ctx.globalAlpha = 1;
     }
-    update(dT, T, w, h, noise, nearest_boid){
+    update(dT, T, w, h, noise, nearest_boid, clearance){
         this.x += dT*this.dx;
         this.y += dT*this.dy;
 
@@ -52,6 +57,17 @@ class Boid{
 
         this.dx += (this.x-avoid[0])*avoid_mag;
         this.dy += (this.y-avoid[1])*avoid_mag;
+
+        // Away from text: along the clearance gradient, harder the closer, hardest inside it.
+        const c = clearance(this.x, this.y);
+        if(c < TEXT_RANGE){
+            const gx = clearance(this.x+1, this.y) - clearance(this.x-1, this.y);
+            const gy = clearance(this.x, this.y+1) - clearance(this.x, this.y-1);
+            const gl = Math.hypot(gx, gy) || 1;
+            const push = c < 0 ? .3 : .08*(1-c/TEXT_RANGE);
+            this.dx += gx/gl*push;
+            this.dy += gy/gl*push;
+        }
 
         const len = Math.sqrt(this.dx*this.dx + this.dy*this.dy);
         this.dx /= len;
@@ -74,7 +90,7 @@ class Boid{
     // }
 }
 
-export default function boids({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, warp}){
+export default function boids({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, warp, clearance}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -125,8 +141,9 @@ export default function boids({canvas, safeAddEventListener, darkmode, getwinsiz
                         }
                     }
                     return [ret.x, ret.y];
-                });
-            b.draw(ctx, warp);
+                },
+                clearance);
+            b.draw(ctx, warp, clearance);
         }
 
         // for(let x=0; x<can.width; x+= 50){

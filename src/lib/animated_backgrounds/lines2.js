@@ -28,24 +28,22 @@ export default function lines2({canvas, safeAddEventListener, darkmode, getwinsi
         ctx.clearRect(0, 0, can.width, can.height);
         ctx.strokeStyle = darkmode ? "white" : "black";
         const T = Date.now();
-        const { size: SIZE, xs, ys } = cells();
+        const { size: SIZE, list } = cells();
 
-        for(const left of xs){
+        for(const [left, top] of list){
             const x = left+.5*SIZE;
-            for(const top of ys){
-                const y = top+.5*SIZE;
-                ctx.beginPath();
-                const A = .5*3.1415*noise3D(x*noise_scale, y*noise_scale, T*.0002);
-                const u = .4*SIZE*Math.cos(A);
-                const v = .4*SIZE*Math.sin(A);
+            const y = top+.5*SIZE;
+            ctx.beginPath();
+            const A = .5*3.1415*noise3D(x*noise_scale, y*noise_scale, T*.0002);
+            const u = .4*SIZE*Math.cos(A);
+            const v = .4*SIZE*Math.sin(A);
 
-                ctx.lineWidth = (1-transition())*((6+10)+10*noise3D(7+x*noise_scale*1.3, 4+y*noise_scale*1.7, 10+T*.00017));
+            ctx.lineWidth = (1-transition())*((6+10)+10*noise3D(7+x*noise_scale*1.3, 4+y*noise_scale*1.7, 10+T*.00017));
 
-                const [wx, wy] = warp(x, y);
-                ctx.moveTo(wx-u, wy-v);
-                ctx.lineTo(wx+u, wy+v);
-                ctx.stroke();
-            }
+            const [wx, wy] = warp(x, y);
+            ctx.moveTo(wx-u, wy-v);
+            ctx.lineTo(wx+u, wy+v);
+            ctx.stroke();
         }
         
         if(!ENDLOOP)

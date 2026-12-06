@@ -16,15 +16,15 @@ function Inner({ children, disabled }: Readonly<{ children: React.ReactNode, dis
     );
 }
 
-// From md the link's box is trimmed to cap height, so its capitals hang from the row line like the title's, and the
-// nav's whole fields are cleared of art instead of a box behind each link.
-const linkClass = 'group/link max-md:bg-[var(--background)] md:[text-box:trim-both_cap_alphabetic]';
+// From md the link's box is trimmed to cap height, so its capitals hang from the row line like the title's.
+const linkClass = 'group/link md:[text-box:trim-both_cap_alphabetic]';
 
 export default function Llink({ href, onClick, target, children, disabled }: Readonly<{ onClick?: () => void, href?: string, children: React.ReactNode, target?: string, disabled?: boolean }>) {
     if (href && onClick) throw new Error('Llink: cannot have both href and onClick');
     return (
         href ?
             <Link
+                data-art-avoid
                 href={href}
                 onClick={onClick}
                 target={target}
@@ -36,6 +36,7 @@ export default function Llink({ href, onClick, target, children, disabled }: Rea
             </Link>
             :
             <span
+                data-art-avoid
                 onClick={onClick}
                 className={`${linkClass} ${disabled ? 'opacity-60' : 'cursor-pointer'}`}
             >

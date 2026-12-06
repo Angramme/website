@@ -15,7 +15,7 @@ const BLACK_POINT = 0.12;  // brightness at or below this prints nothing, so the
 const ZOOM = 1.3;  // crop past object-cover to bring the face up
 const SOFTNESS = 0.1;  // brightness band over which a pixel fades from bare to inked: antialiases the dot edges
 
-export default function Halftone({ src, alt, focusY = 0.5, className }: { src: StaticImageData, alt: string, focusY?: number, className?: string }) {
+export default function Halftone({ src, alt, focusY = 0.5, ...rest }: { src: StaticImageData, alt: string, focusY?: number } & React.CanvasHTMLAttributes<HTMLCanvasElement>) {
     const ref = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
@@ -63,5 +63,5 @@ export default function Halftone({ src, alt, focusY = 0.5, className }: { src: S
         return () => { ro.disconnect(); img.onload = null; };
     }, [src, focusY]);
 
-    return <canvas ref={ref} role="img" aria-label={alt} className={className} />;
+    return <canvas ref={ref} role="img" aria-label={alt} {...rest} />;
 }

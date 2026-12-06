@@ -51,9 +51,9 @@ function Controls({ left, right, name }: { left: () => void, right: () => void, 
         }
     }, [shuffleOn, right]);
 
-    // Grid item of the page: column 5, row 1, cleared of art. Icons sit in the field's top-right corner; the art's name
-    // stands on the field's bottom line, flush left.
-    return <div className="hidden md:block relative col-start-5 row-start-1 text-[length:var(--caption)] text-[var(--art)] bg-[var(--background)]">
+    // Grid item of the page: column 5, row 1, kept clear of art. Icons sit in the field's top-right corner; the art's
+    // name stands on the field's bottom line, flush left.
+    return <div data-art-avoid className="hidden md:block relative col-start-5 row-start-1 text-[length:var(--caption)] text-[var(--art)]">
         <div className="absolute top-0 right-0 flex gap-[1em]">
             <IconButton
                 icon={shuffleOn ? "pause" : "play"}
@@ -125,9 +125,50 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         lensFrame = requestAnimationFrame(easeLens);
     };
     easeLens();
+    // Where the art keeps clear of the page's text, instead of the text sitting on black boxes that cut the art: the
+    // rects (canvas px, which are CSS px) of every element marked data-art-avoid, padded, and further at the bottom to
+    // take in descenders hanging below a cap-trimmed box.
+    type Rect = { x: number, y: number, w: number, h: number };
+    const AVOID_PAD = 6;
+    const DESCENDER_PAD = .22;  // of the box's height
+    let avoidRects: Rect[] = [];
+    const avoidEls = [...document.querySelectorAll("[data-art-avoid]")];
+    const measureAvoid = () => {
+        avoidRects = avoidEls
+            .map(el => el.getBoundingClientRect())
+            .filter(r => r.width && r.height)
+            .map(r => ({
+                x: r.left - AVOID_PAD,
+                y: r.top - AVOID_PAD,
+                w: r.width + 2 * AVOID_PAD,
+                h: r.height * (1 + DESCENDER_PAD) + 2 * AVOID_PAD,
+            }));
+        rebuildFreeCells();
+    };
+    // Signed distance (canvas px) from a point to the nearest avoided rect: negative inside one.
+    const clearance = (x: number, y: number) => {
+        let best = Infinity;
+        for (const r of avoidRects) {
+            const dx = Math.max(r.x - x, 0, x - r.x - r.w), dy = Math.max(r.y - y, 0, y - r.y - r.h);
+            const d = dx || dy ? Math.hypot(dx, dy) : -Math.min(x - r.x, r.x + r.w - x, y - r.y, r.y + r.h - y);
+            best = Math.min(best, d);
+        }
+        return best;
+    };
+
     // Cells for grid-based art, read off the page grid: each column split into 4 square cells (5-column layout) or
-    // 2 (2-column layout), stacked down the content height. Gutters and margins stay empty.
-    let artCells = { size: 90, xs: [] as number[], ys: [] as number[] };
+    // 2 (2-column layout), stacked down the content height. Gutters and margins stay empty, and so does any cell
+    // touching an avoided rect, so shapes end on cell edges rather than being cut.
+    let grid = { size: 90, xs: [] as number[], ys: [] as number[] };
+    let artCells = { size: 90, list: [] as [number, number][] };
+    const rebuildFreeCells = () => {
+        const { size, xs, ys } = grid;
+        const list: [number, number][] = [];
+        for (const x of xs) for (const y of ys) {
+            if (!avoidRects.some(r => x < r.x + r.w && r.x < x + size && y < r.y + r.h && r.y < y + size)) list.push([x, y]);
+        }
+        artCells = { size, list };
+    };
     const measureCells = () => {
         const main = document.querySelector("main");
         if (!main) return;
@@ -145,10 +186,17 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         const ys: number[] = [];
         const bottom = main.clientHeight - parseFloat(cs.paddingBottom);
         for (let top = parseFloat(cs.paddingTop); top + size <= bottom + .5; top += size) ys.push(top);
-        artCells = { size, xs, ys };
+        grid = { size, xs, ys };
+        rebuildFreeCells();
     };
     measureCells();
+    measureAvoid();
     safeAddEventListener("resize", measureCells);
+    safeAddEventListener("resize", measureAvoid);
+    // Text boxes also move without a window resize, e.g. when the web fonts arrive.
+    const avoidObserver = new ResizeObserver(measureAvoid);
+    for (const el of avoidEls) avoidObserver.observe(el);
+    document.fonts.ready.then(measureAvoid);
 
     const warp = (x: number, y: number): [number, number] => {
         if (lens.s < 1e-3) return [x, y];
@@ -177,11 +225,13 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         transition: () => 0,
         warp,
         cells: () => artCells,
+        clearance,
     });
 
     return function cleanup() {
         cleanup_fonc();
         cleanupEventListeners();
+        avoidObserver.disconnect();
         cancelAnimationFrame(lensFrame);
     };
 }

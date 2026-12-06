@@ -1,12 +1,16 @@
 
 
+// Shapes fade out over FADE px as they near the page's text, so they never cross it.
+const FADE = 40;
+
 class Dancer{
-    constructor(draw, transition, warp){
+    constructor(draw, transition, warp, clearance){
         this.seed = Math.random();
         this.scale = (Math.random()+1);
         this._draw = draw;
         this._transition = transition;
         this._warp = warp;
+        this._clearance = clearance;
     }
     draw(can, ctx, t){
         t *= .0001;
@@ -14,10 +18,15 @@ class Dancer{
             can.width* (.5+.35*Math.sin(t*1.7 + Math.sin(t*this.seed)+this.seed*23.)),
             can.height* (.5+.25*Math.sin(t*3.3 + Math.sin(t*this.seed*.8)+this.seed*13.)));
         const scsc = Math.max(0, 1-this._transition());
+        const scale = scsc*this.scale*can.width/1080;
+        const sy = y + this.seed*(1-scsc)*200;
+        // 20*scale is the shapes' outer radius.
+        ctx.globalAlpha = Math.min(1, Math.max(0, (this._clearance(x, sy) - 20*scale)/FADE));
         this._draw(ctx, 
-            x, y + this.seed*(1-scsc)*200,
-            scsc*this.scale*can.width/1080, 
+            x, sy,
+            scale, 
             (t%(2*Math.PI))*40*(.5-this.seed) + this.seed*.8);
+        ctx.globalAlpha = 1;
     }
 }
 
@@ -58,7 +67,7 @@ function randcolor(darmode){
     return darmode ? "white" : "black";
 }
 
-export default function dancing_shapes({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp}){
+export default function dancing_shapes({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, clearance}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -83,7 +92,7 @@ export default function dancing_shapes({canvas, safeAddEventListener, darkmode, 
         dancers.push(new Dancer(anyof([
             circle(randcolor(darkmode)),
             rectangle(randcolor(darkmode))
-        ]), transition, warp));
+        ]), transition, warp, clearance));
     }
 
     let ENDLOOP = false;

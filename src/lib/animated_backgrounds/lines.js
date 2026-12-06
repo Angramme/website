@@ -25,32 +25,30 @@ export default function lines({canvas, safeAddEventListener, darkmode, getwinsiz
         const T = Date.now();
         const X = can.width* (.5+.5*Math.sin(T*.00058));
         const Y = can.height* (.5+.5*Math.cos(T*.00069));
-        const { size: SIZE, xs, ys } = cells();
+        const { size: SIZE, list } = cells();
 
         ctx.strokeStyle = darkmode ? "white" : "black";
 
-        for(const left of xs){
+        for(const [left, top] of list){
             const x = left+.5*SIZE;
-            for(const top of ys){
-                const y = top+.5*SIZE;
+            const y = top+.5*SIZE;
 
-                ctx.beginPath();
-                let u = X-x;
-                let v = Y-y;
-                const len = Math.sqrt(u*u + v*v);
-                const invlen = (SIZE*.4)/len;
-                const mix = Math.min(1, len/can.width);
-                // ctx.strokeStyle = `rgba(${mix}, 0, ${255-mix})`;
-                ctx.lineWidth = SIZE*(mix*.8 + .03);
+            ctx.beginPath();
+            let u = X-x;
+            let v = Y-y;
+            const len = Math.sqrt(u*u + v*v);
+            const invlen = (SIZE*.4)/len;
+            const mix = Math.min(1, len/can.width);
+            // ctx.strokeStyle = `rgba(${mix}, 0, ${255-mix})`;
+            ctx.lineWidth = SIZE*(mix*.8 + .03);
 
-                const mixlen = mix*.5+.5;
-                u *= invlen*mixlen;
-                v *= invlen*mixlen;
-                const [wx, wy] = warp(x, y);
-                ctx.moveTo(wx-u, wy-v);
-                ctx.lineTo(wx+u, wy+v);
-                ctx.stroke();
-            }
+            const mixlen = mix*.5+.5;
+            u *= invlen*mixlen;
+            v *= invlen*mixlen;
+            const [wx, wy] = warp(x, y);
+            ctx.moveTo(wx-u, wy-v);
+            ctx.lineTo(wx+u, wy+v);
+            ctx.stroke();
         }
         
         if(!ENDLOOP)

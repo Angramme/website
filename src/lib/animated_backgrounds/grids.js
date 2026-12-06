@@ -66,14 +66,12 @@ export default function grids({canvas, safeAddEventListener, darkmode, getwinsiz
 
         const T = Date.now()*.00005;
 
-        const { size: SIZE, xs, ys } = cells();
+        const { size: SIZE, list } = cells();
 
-        for(const left of xs){
+        for(const [left, top] of list){
             const x = left+.5*SIZE;
-            for(const top of ys){
-                const y = top+.5*SIZE;
-                pattern(ctx, noise3D, warp, x-SIZE*.5, y-SIZE*.5, SIZE, 3, T);
-            }
+            const y = top+.5*SIZE;
+            pattern(ctx, noise3D, warp, x-SIZE*.5, y-SIZE*.5, SIZE, 3, T);
         }
         
         if(!ENDLOOP)
