@@ -76,13 +76,12 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
     };
     easeLens();
     // Where the art keeps clear of the page's text, instead of the text sitting on black boxes that cut the art: the
-    // rects (canvas px: CSS px from the canvas's top-left) of every element marked data-art-avoid, padded; at the bottom
-    // by enough to take in descenders hanging below a cap-trimmed box, if that's more. Padding the bottom by both would
-    // block the row of cells under the name for nothing. data-art-avoid="md" applies only from md, for blocks that only
-    // hold together at that layout.
+    // rects (canvas px: CSS px from the canvas's top-left) of every element marked data-art-avoid, padded, and further
+    // at the bottom to take in descenders hanging below a cap-trimmed box. data-art-avoid="md" applies only from md, for
+    // blocks that only hold together at that layout.
     type Rect = { x: number, y: number, w: number, h: number };
     const AVOID_PAD = 6;
-    const DESCENDER_PAD = .22;  // of the box's height: Geist's 0.15em descender over its 0.71em cap height, rounded up
+    const DESCENDER_PAD = .22;  // of the box's height
     let avoidRects: Rect[] = [];
     const avoidEls = [...document.querySelectorAll("[data-art-avoid]")];
     const measureAvoid = () => {
@@ -96,7 +95,7 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
                 x: r.left - box.left - AVOID_PAD,
                 y: r.top - box.top - AVOID_PAD,
                 w: r.width + 2 * AVOID_PAD,
-                h: r.height + AVOID_PAD + Math.max(AVOID_PAD, r.height * DESCENDER_PAD),
+                h: r.height * (1 + DESCENDER_PAD) + 2 * AVOID_PAD,
             }));
         rebuildFreeCells();
     };
