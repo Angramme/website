@@ -27,6 +27,9 @@ export default function Home() {
         <span data-art-avoid className="row-start-2 col-span-full self-start w-fit -ml-[0.044em] [text-box:trim-both_cap_alphabetic]">Kacper</span>
       </h1>
 
+      {/* From md, column 1 of row 3 stays empty, a pause between the name and the caption: the art keeps clear of it. */}
+      <div data-art-avoid="md" aria-hidden className="hidden md:block row-start-3 col-start-1" />
+
       {/* From md: column 1 split in two, contact then creative code, four links each on --line steps, so the first and
           third links of each hang from the tops of rows 5 and 6. The art keeps clear of the whole block, not just each
           link, so nothing shows between them. */}
