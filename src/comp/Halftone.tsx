@@ -9,7 +9,7 @@ import { useEffect, useRef } from "react";
 // stays bare and is the page's own background. The photo is cropped to cover the box like object-cover, anchored at
 // focusY (0 top, 1 bottom), zoomed in by ZOOM. The screen has DOTS_ACROSS dots across the box and is redrawn when the
 // box resizes.
-const DOTS_ACROSS = 65;
+const DOTS_ACROSS = 110;
 const CONTRAST = 1.1;
 const BLACK_POINT = 0.12;  // brightness at or below this prints nothing, so the backdrop has no stray dots
 const ZOOM = 1.3;  // crop past object-cover to bring the face up
