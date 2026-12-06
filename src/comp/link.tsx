@@ -11,7 +11,7 @@ function Inner({ children, disabled }: Readonly<{ children: React.ReactNode, dis
             <span className='text-[var(--foreground)] md:text-[var(--art)] group-hover/link:text-[var(--accent)]'>
                 {children}
             </span>
-            <ArrowOutwardIcon fontSize="inherit" className={`ml-[0.1em] ${disabled ? 'text-[var(--foreground)]' : 'text-[var(--accent)]'}`} />
+            <ArrowOutwardIcon fontSize="inherit" className={`ml-[0.1em] text-[var(--foreground)] ${disabled ? '' : 'group-hover/link:text-[var(--accent)]'}`} />
         </>
     );
 }

@@ -3,13 +3,14 @@
 @tailwind utilities;
 
 :root {
-  /* Always dark, whatever the OS asks for. */
-  color-scheme: dark;
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --accent: rgb(37 99 235);
-  /* Secondary text and the art. */
-  --art: #919191;
+  /* Black on orange, whatever the OS asks for. */
+  color-scheme: light;
+  --background: #ff7a00;
+  --foreground: #0a0a0a;
+  /* Link hover. */
+  --accent: #ffffff;
+  /* Secondary text and the art: the same black. */
+  --art: #0a0a0a;
 }
 
 /* The page grid's measures, shared by main, GridOverlay and the art: 2 × 10 below md, 5 × 6 from md. From md the
