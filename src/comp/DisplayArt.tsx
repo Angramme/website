@@ -13,11 +13,11 @@ import is_mobile from "@/lib/is_mobile";
 import Tooltip from '@mui/material/Tooltip';
 
 const ART: [Runner, string][] = [
-    [dancing_shapes, "dancing shapes"],
-    [lines, "lines"],
-    [lines2, "lines 2"],
     [grids, "grids"],
+    [lines2, "lines 2"],
     [boids, "boids"],
+    [lines, "lines"],
+    [dancing_shapes, "dancing shapes"],
     //[dots, "dots"],
 ];
 
