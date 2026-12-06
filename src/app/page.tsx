@@ -9,8 +9,7 @@ import GridOverlay from "@/comp/GridOverlay";
 // --title (the name's size) come from .page-grid in globals.css. Each name line fills one row, "Ozieblowski" over
 // "Kacper", with the caption under them; -ml cancels the side bearing so the ink, not the box, sits on the column line.
 // From md the page splits in two: columns 1–3 hold the information on one left edge (name in rows 1–2, row 3 left
-// empty, caption in row 4, then the links and beside them the portrait in rows 5–6); the art fills the rest, blue in
-// columns 4–5.
+// empty, caption in row 4, then the links and beside them the portrait in rows 5–6); the art fills the rest.
 export default function Home() {
   return (
     <main className="page-grid h-dvh w-screen overflow-hidden p-[var(--margin)] grid grid-cols-2 md:grid-cols-5 grid-rows-[repeat(10,minmax(0,1fr))] md:grid-rows-6 gap-[var(--gap)] font-[family-name:var(--font-geist-sans)]">

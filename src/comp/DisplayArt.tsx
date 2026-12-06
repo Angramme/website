@@ -31,7 +31,7 @@ export default function DisplayArt() {
         return () => clearInterval(interval);
     }, []);
 
-    // The art draws in the canvas's text colour; from md, columns 4–5 are recoloured blue (see runArt).
+    // The art draws in the canvas's text colour.
     return <Canvas
         script={runArt}
         args={{ func: ART[artpiece], duration }}
@@ -149,13 +149,7 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
             ys: ys.filter(y => inside(y, box.top, box.height)).map(y => y - box.top),
         };
         rebuildFreeCells();
-        // From md, columns 4–5 (from column 4's left edge to the canvas's right) are tinted.
-        if (cols.length >= 5) {
-            const x = parseFloat(cs.paddingLeft) + 3 * (cols[0] + gap) - box.left;
-            tintRect = { x, y: 0, w: box.width - x, h: box.height };
-        } else tintRect = null;
     };
-    let tintRect: { x: number, y: number, w: number, h: number } | null = null;
     measureCells();
     measureAvoid();
     safeAddEventListener("resize", measureCells);
@@ -196,28 +190,10 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         ink: getComputedStyle(CAN).color,
     });
 
-    // Recolour whatever the art drew inside tintRect, keeping its alpha: source-atop paints only over existing pixels.
-    // This loop starts after the art's, so each frame its callback runs after the art has drawn.
-    const tint = getComputedStyle(document.documentElement).getPropertyValue("--accent");
-    const ctx = CAN.getContext("2d")!;
-    let tintFrame = 0;
-    const recolour = () => {
-        if (tintRect) {
-            ctx.save();
-            ctx.globalCompositeOperation = "source-atop";
-            ctx.fillStyle = tint;
-            ctx.fillRect(tintRect.x, tintRect.y, tintRect.w, tintRect.h);
-            ctx.restore();
-        }
-        tintFrame = requestAnimationFrame(recolour);
-    };
-    recolour();
-
     return function cleanup() {
         cleanup_fonc();
         cleanupEventListeners();
         avoidObserver.disconnect();
         cancelAnimationFrame(lensFrame);
-        cancelAnimationFrame(tintFrame);
     };
 }
