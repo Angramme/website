@@ -53,7 +53,7 @@ function Controls({ left, right, name }: { left: () => void, right: () => void, 
 
     // Grid item of the page: column 5, row 1, cleared of art. Icons sit in the field's top-right corner; the art's name
     // stands on the field's bottom line, flush left.
-    return <div className="hidden md:block relative col-start-5 row-start-1 text-[length:var(--small)] text-[var(--art)] bg-[var(--background)]">
+    return <div className="hidden md:block relative col-start-5 row-start-1 text-[length:var(--caption)] text-[var(--art)] bg-[var(--background)]">
         <div className="absolute top-0 right-0 flex gap-[1em]">
             <IconButton
                 icon={shuffleOn ? "pause" : "play"}
