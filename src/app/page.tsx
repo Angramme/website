@@ -17,8 +17,8 @@ export default function Home() {
 
       {/* The art keeps clear of everything marked data-art-avoid (see DisplayArt), so text needs no box behind it. */}
       <p data-art-avoid className="row-start-1 col-span-full md:col-span-2 self-start w-fit md:whitespace-nowrap text-xs md:text-[length:var(--caption)] leading-[1.3] text-[var(--foreground)] md:text-[var(--art)] [text-box:trim-both_cap_alphabetic]">
-        Founding engineer at Attention Engineering. <br className="max-md:hidden" />
-        Prev. Citadel, Optiver. <br className="max-md:hidden" />
+        Founding engineer at Attention. <br className="max-md:hidden" />
+        Prev. Citadel, Optiver, IBM Research. <br className="max-md:hidden" />
         CS MSc, ETH Zürich. <br className="max-md:hidden" />
         Math + CS BSc, Sorbonne Université.
       </p>
