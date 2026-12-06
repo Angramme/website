@@ -1,5 +1,3 @@
-import mePic from "../../public/portrait.jpg";
-import Halftone from "@/comp/Halftone";
 import Llink from "@/comp/link";
 import DisplayArt from "@/comp/DisplayArt";
 import { EmailShower } from "@/comp/sensitive";
@@ -9,7 +7,7 @@ import GridOverlay from "@/comp/GridOverlay";
 // --title (the name's size) come from .page-grid in globals.css. Each name line fills one row, "Ozieblowski" over
 // "Kacper", with the caption under them; -ml cancels the side bearing so the ink, not the box, sits on the column line.
 // From md the page splits in two: columns 1–3 hold the information on one left edge (name in rows 1–2, row 3 left
-// empty, caption in row 4, then the links and beside them the portrait in rows 5–6); the art fills the rest.
+// empty, caption in row 4, links in rows 5–6); the art fills the rest.
 export default function Home() {
   return (
     <main className="page-grid h-dvh w-screen overflow-hidden p-[var(--margin)] grid grid-cols-2 md:grid-cols-5 grid-rows-[repeat(10,minmax(0,1fr))] md:grid-rows-6 gap-[var(--gap)] font-[family-name:var(--font-geist-sans)]">
@@ -28,9 +26,6 @@ export default function Home() {
         <span data-art-avoid className="row-start-1 col-span-full self-start w-fit -ml-[0.044em] [text-box:trim-both_cap_alphabetic]">Ozieblowski</span>
         <span data-art-avoid className="row-start-2 col-span-full self-start w-fit -ml-[0.044em] [text-box:trim-both_cap_alphabetic]">Kacper</span>
       </h1>
-
-      {/* The photo fills one column by two rows exactly, so all four of its edges sit on grid lines. */}
-      <Halftone data-art-avoid className="row-start-4 row-span-2 md:row-start-5 md:row-span-2 col-start-1 md:col-start-2 w-full h-full text-[var(--foreground)]" src={mePic} alt="me" focusY={0.2} />
 
       {/* From md: column 1 split in two, contact then creative code, four links each on --line steps, so the first and
           third links of each hang from the tops of rows 5 and 6. The art keeps clear of the whole block, not just each
