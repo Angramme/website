@@ -7,87 +7,35 @@ import lines2 from "../lib/animated_backgrounds/lines2";
 import grids from "../lib/animated_backgrounds/grids";
 import boids from "../lib/animated_backgrounds/boids";
 // import dots from "../lib/animated_backgrounds/dots";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Runner } from "@/lib/animated_backgrounds/interface";
 import is_mobile from "@/lib/is_mobile";
-import Tooltip from '@mui/material/Tooltip';
 
-const ART: [Runner, string][] = [
-    [grids, "grids"],
-    [lines2, "lines 2"],
-    [boids, "boids"],
-    [lines, "lines"],
-    [dancing_shapes, "dancing shapes"],
-    //[dots, "dots"],
+// Played in this order, each for `duration` ms, looping.
+const ART: Runner[] = [
+    grids,
+    lines2,
+    boids,
+    lines,
+    dancing_shapes,
+    //dots,
 ];
 
 const duration = 10000;
 
-// Hand-drawn so all four share one 16×16 box and stroke, and so read as the same size. Sized 1em, like the link arrows.
-const ICONS = {
-    prev: <polyline points="11,1.5 4.5,8 11,14.5" />,
-    next: <polyline points="5,1.5 11.5,8 5,14.5" />,
-    pause: <path d="M5 1.5v13M11 1.5v13" />,
-    play: <polygon points="4,1.5 13,8 4,14.5" />,
-};
-
-function IconButton({ icon, title, onClick }: { icon: keyof typeof ICONS, title: string, onClick: () => void }) {
-    return <Tooltip title={title}>
-        <button onClick={onClick} aria-label={title} className="block hover:text-[var(--accent)]">
-            <svg viewBox="0 0 16 16" className="w-[1em] h-[1em] fill-none stroke-current" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round">
-                {ICONS[icon]}
-            </svg>
-        </button>
-    </Tooltip>;
-}
-
-function Controls({ left, right, name }: { left: () => void, right: () => void, name: string }) {
-    const [shuffleOn, setShuffleOn] = useState(true);
-
-    useEffect(() => {
-        if (shuffleOn) {
-            const timeout = setInterval(right, duration);
-            return () => { clearInterval(timeout) };
-        }
-    }, [shuffleOn, right]);
-
-    // Grid item of the page: column 5, row 1, kept clear of art. Icons sit in the field's top-right corner; the art's
-    // name stands on the field's bottom line, flush left.
-    return <div data-art-avoid className="hidden md:block relative col-start-5 row-start-1 text-[length:var(--caption)] text-[var(--art)]">
-        <div className="absolute top-0 right-0 flex gap-[1em]">
-            <IconButton
-                icon={shuffleOn ? "pause" : "play"}
-                title={shuffleOn ? "shuffling - click to pause" : "paused - click to resume shuffling"}
-                onClick={() => setShuffleOn(x => !x)} />
-            <IconButton icon="prev" title="previous animation" onClick={left} />
-            <IconButton icon="next" title="next animation" onClick={right} />
-        </div>
-        <div className="absolute bottom-0 left-0 [text-box:trim-both_cap_alphabetic]">
-            {name}
-        </div>
-    </div>;
-}
-
 export default function DisplayArt() {
     const [artpiece, setArtpiece] = useState(0);
-    const name = useMemo(() => ART[artpiece][1], [artpiece]);
-    const func = useMemo(() => ART[artpiece][0], [artpiece]);
 
-    const left = useCallback(() => {
-        setArtpiece(a => (a - 1 + ART.length) % ART.length);
-    }, []);
-    const right = useCallback(() => {
-        setArtpiece(a => (a + 1) % ART.length);
+    useEffect(() => {
+        const interval = setInterval(() => setArtpiece(a => (a + 1) % ART.length), duration);
+        return () => clearInterval(interval);
     }, []);
 
-    return <>
-        {/* The art draws in the canvas's text colour; from md, columns 4–5 are recoloured blue (see runArt). */}
-        <Canvas
-            script={runArt}
-            args={{ func, duration }}
-            className="fixed top-0 left-0 w-screen h-screen z-[-2] text-[var(--art)]" />
-        <Controls left={left} right={right} name={name} />
-    </>
+    // The art draws in the canvas's text colour; from md, columns 4–5 are recoloured blue (see runArt).
+    return <Canvas
+        script={runArt}
+        args={{ func: ART[artpiece], duration }}
+        className="fixed top-0 left-0 w-screen h-screen z-[-2] text-[var(--art)]" />;
 }
 
 function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
