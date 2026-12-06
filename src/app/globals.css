@@ -13,6 +13,26 @@
   --art: #919191;
 }
 
+/* The page grid's measures, shared by main, GridOverlay and the art: 2 × 10 below md, 5 × 6 from md. From md the
+   gutter grows with the viewport and the margin is two gutters, so the frame keeps its proportions on big screens.
+   --row and --col are one field's height and width. --small is the link and label size: about a fifth of a row,
+   capped by the width so the longest link still fits its column on narrow screens. */
+.page-grid {
+  --gap: 1.5rem;
+  --margin: 1.5rem;
+  --row: calc((100dvh - 2 * var(--margin) - 9 * var(--gap)) / 10);
+  --col: calc((100vw - 2 * var(--margin) - var(--gap)) / 2);
+}
+@media (min-width: 768px) {
+  .page-grid {
+    --gap: max(1.5rem, 1.25vw);
+    --margin: calc(2 * var(--gap));
+    --row: calc((100dvh - 2 * var(--margin) - 5 * var(--gap)) / 6);
+    --col: calc((100vw - 2 * var(--margin) - 4 * var(--gap)) / 5);
+    --small: max(1.125rem, min(calc(var(--row) * 0.22), 2vw));
+  }
+}
+
 body {
   color: var(--foreground);
   background: var(--background);

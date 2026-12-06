@@ -6,13 +6,12 @@ import { EmailShower } from "@/comp/sensitive";
 import GridOverlay from "@/comp/GridOverlay";
 import FitWatcher from "@/comp/FitWatcher";
 
-// Modular grid, matching GridOverlay: 2 × 10 below md, 5 × 6 from md. The md margin matches the art controls' p-10.
-// --row is one row's height: the viewport minus margins and gutters, over the row count (phone: 2 × 1.5rem margin and
-// 9 × 1.5rem gutters, over 10; md: 2 × 2.5rem margin and 5 × 1.5rem gutters, over 6). Each title line fills one row
-// from cap height (0.72em in Instrument Serif) down to the deepest descender (g/j, 0.215em): 0.935em in total.
+// Modular grid, matching GridOverlay: 2 × 10 below md, 5 × 6 from md. Margins, gutters and --row (one row's height)
+// come from .page-grid in globals.css. Each title line fills one row from cap height (0.72em in Instrument Serif) down
+// to the deepest descender (g/j, 0.215em): 0.935em in total.
 export default function Home() {
   return (
-    <main className="group/page h-dvh w-screen overflow-hidden p-6 md:p-10 grid grid-cols-2 md:grid-cols-5 grid-rows-[repeat(10,minmax(0,1fr))] md:grid-rows-6 gap-6 [--row:calc((100dvh-16.5rem)/10)] md:[--row:calc((100dvh-12.5rem)/6)] font-[family-name:var(--font-geist-sans)]">
+    <main className="page-grid group/page h-dvh w-screen overflow-hidden p-[var(--margin)] grid grid-cols-2 md:grid-cols-5 grid-rows-[repeat(10,minmax(0,1fr))] md:grid-rows-6 gap-[var(--gap)] font-[family-name:var(--font-geist-sans)]">
       <DisplayArt />
       <GridOverlay />
       <FitWatcher />
@@ -24,7 +23,7 @@ export default function Home() {
 
       <Image className="row-start-2 row-span-2 md:row-start-3 md:row-span-2 col-start-1 md:col-start-4 self-start w-auto h-full aspect-square md:h-[calc(var(--row)*1.5+1.5rem)] md:aspect-square md:group-data-[tight=true]/page:row-start-1 md:group-data-[tight=true]/page:row-span-1 md:group-data-[tight=true]/page:col-start-1 md:group-data-[tight=true]/page:h-[var(--row)] object-cover rounded-lg grayscale" src={mePic} alt={"me"} />
 
-      <nav className="row-start-7 row-span-4 md:row-start-5 md:row-span-2 col-span-2 md:col-start-2 md:col-span-4 grid grid-cols-subgrid grid-rows-subgrid md:grid-flow-col [&>*]:self-start [&>*]:justify-self-start text-xl md:text-[clamp(1.125rem,2vw,2rem)] whitespace-nowrap">
+      <nav className="row-start-7 row-span-4 md:row-start-5 md:row-span-2 col-span-2 md:col-start-2 md:col-span-4 grid grid-cols-subgrid grid-rows-subgrid md:grid-flow-col [&>*]:self-start [&>*]:justify-self-start text-xl md:text-[length:var(--small)] whitespace-nowrap">
         <Llink href={'https://docs.google.com/viewer?url=https://github.com/Angramme/cv/raw/refs/heads/main/CV_OZIEBLOWSKI.pdf'} target="_blank">CV</Llink>
         <Llink href='https://www.linkedin.com/in/kacper-ozieblowski/' target="_blank">LinkedIn</Llink>
         <EmailShower />

@@ -53,7 +53,7 @@ function Controls({ left, right, name }: { left: () => void, right: () => void, 
 
     // Grid item of the page: column 5, row 1. Icons sit in the cell's top-right corner; the art's name
     // hangs from the cell's vertical middle.
-    return <div className="hidden md:block relative col-start-5 row-start-1 text-[clamp(1.125rem,2vw,2rem)] text-[var(--art)]">
+    return <div className="hidden md:block relative col-start-5 row-start-1 text-[length:var(--small)] text-[var(--art)]">
         <div className="absolute top-0 right-0 flex gap-[1em] bg-[var(--background)]">
             <IconButton
                 icon={shuffleOn ? "pause" : "play"}
