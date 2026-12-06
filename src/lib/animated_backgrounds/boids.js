@@ -90,7 +90,7 @@ class Boid{
     // }
 }
 
-export default function boids({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, warp, clearance}){
+export default function boids({canvas, safeAddEventListener, getwinsize, isVisible, warp, clearance, ink}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -105,7 +105,8 @@ export default function boids({canvas, safeAddEventListener, darkmode, getwinsiz
     safeAddEventListener("resize", onresize);
     onresize();
 
-    let bds = Array.from({length: 50}, 
+    // 50 boids on a 1920×1080 canvas, fewer on a smaller one, so the density stays the same.
+    let bds = Array.from({length: Math.max(12, Math.round(50*can.width*can.height/(1920*1080)))}, 
         ()=>new Boid(can.width*Math.random(), can.height*Math.random())
         );
     
@@ -118,8 +119,8 @@ export default function boids({canvas, safeAddEventListener, darkmode, getwinsiz
             return requestAnimationFrame(draw);
         ctx.clearRect(0, 0, can.width, can.height);
         ctx.lineWidth = 3;
-        ctx.fillStyle = darkmode ? "white" : "black";
-        ctx.strokeStyle = darkmode ? "white" : "black";
+        ctx.fillStyle = ink;
+        ctx.strokeStyle = ink;
 
         T = Date.now()*.00001;
         dT = (T-pT)*10000;

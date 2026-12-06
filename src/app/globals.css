@@ -8,8 +8,7 @@
   --background: #0a0a0a;
   --foreground: #ededed;
   --accent: rgb(37 99 235);
-  /* The art's apparent colour: white strokes at the art canvas's 55% opacity over --background. Keep in sync with
-     the opacity in DisplayArt.tsx. */
+  /* Secondary text and the art (outside its blue columns). */
   --art: #919191;
 }
 
@@ -36,6 +35,9 @@
     --col: calc((100vw - 2 * var(--margin) - 4 * var(--gap)) / 5);
     --small: max(1.125rem, min(calc(var(--row) * 0.22), 2vw));
     --caption: max(0.875rem, calc(var(--small) * 0.6));
+    /* Half a row plus half a gutter: two text lines per row, the first on the row's top line, so a list's every
+       other line hangs from a row. */
+    --line: calc((var(--row) + var(--gap)) / 2);
     --title: min(calc(var(--row) / 0.71), calc((3 * var(--col) + 2 * var(--gap)) / 5.122));
   }
 }

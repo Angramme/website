@@ -16,6 +16,8 @@ export type runnerArgs = {
     // Signed distance (canvas px) from a point to the nearest text the art keeps clear of; negative inside it.
     // Free-moving art fades or steers by it.
     clearance: (x: number, y: number) => number,
+    // The colour to draw in (the canvas's CSS text colour).
+    ink: string,
 };
 
 export type Runner = (args: runnerArgs) => ()=>void;

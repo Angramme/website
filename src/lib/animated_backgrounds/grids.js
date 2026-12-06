@@ -38,7 +38,7 @@ function pattern(ctx, noise, warp, x, y, s, n, T){
     }
 }
 
-export default function grids({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, cells}){
+export default function grids({canvas, safeAddEventListener, getwinsize, isVisible, transition, warp, cells, ink}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -61,8 +61,8 @@ export default function grids({canvas, safeAddEventListener, darkmode, getwinsiz
 
         ctx.clearRect(0, 0, can.width, can.height);
         ctx.lineWidth = 2;
-        ctx.strokeStyle = darkmode ? "white" : "black";
-        ctx.fillStyle = darkmode ? "white" : "black";
+        ctx.strokeStyle = ink;
+        ctx.fillStyle = ink;
 
         const T = Date.now()*.00005;
 

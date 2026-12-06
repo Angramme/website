@@ -55,19 +55,7 @@ function rectangle(color){
 function anyof(arr){
     return arr[Math.random()*arr.length|0];
 }
-function randcolor(darmode){
-    // return anyof(darmode ?  
-    // [
-    //     "red", "rgb(50, 50, 255)", "yellow"
-    // ] :
-    // [
-    //     "red", "blue", "yellow"
-    // ]
-    // );
-    return darmode ? "white" : "black";
-}
-
-export default function dancing_shapes({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, clearance}){
+export default function dancing_shapes({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, clearance, ink}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -90,8 +78,8 @@ export default function dancing_shapes({canvas, safeAddEventListener, darkmode, 
     let N = 18;
     for(let i=0; i<N; i++){
         dancers.push(new Dancer(anyof([
-            circle(randcolor(darkmode)),
-            rectangle(randcolor(darkmode))
+            circle(ink),
+            rectangle(ink)
         ]), transition, warp, clearance));
     }
 

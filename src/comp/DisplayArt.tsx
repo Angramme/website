@@ -81,10 +81,11 @@ export default function DisplayArt() {
     }, []);
 
     return <>
+        {/* The art draws in the canvas's text colour; from md, columns 4–5 are recoloured blue (see runArt). */}
         <Canvas
             script={runArt}
             args={{ func, duration }}
-            className="opacity-[0.55] fixed top-0 left-0 w-screen h-screen z-[-2]" />
+            className="fixed top-0 left-0 w-screen h-screen z-[-2] text-[var(--art)]" />
         <Controls left={left} right={right} name={name} />
     </>
 }
@@ -111,8 +112,9 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
     const lens = { x: 0, y: 0, tx: 0, ty: 0, s: 0, on: 0 };
     safeAddEventListener("pointermove", e => {
         const p = e as PointerEvent;
-        lens.tx = p.clientX;
-        lens.ty = p.clientY;
+        const box = CAN.getBoundingClientRect();
+        lens.tx = p.clientX - box.left;
+        lens.ty = p.clientY - box.top;
         if (!lens.on) { lens.x = lens.tx; lens.y = lens.ty; }
         lens.on = 1;
     });
@@ -126,20 +128,21 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
     };
     easeLens();
     // Where the art keeps clear of the page's text, instead of the text sitting on black boxes that cut the art: the
-    // rects (canvas px, which are CSS px) of every element marked data-art-avoid, padded, and further at the bottom to
-    // take in descenders hanging below a cap-trimmed box.
+    // rects (canvas px: CSS px from the canvas's top-left) of every element marked data-art-avoid, padded, and further
+    // at the bottom to take in descenders hanging below a cap-trimmed box.
     type Rect = { x: number, y: number, w: number, h: number };
     const AVOID_PAD = 6;
     const DESCENDER_PAD = .22;  // of the box's height
     let avoidRects: Rect[] = [];
     const avoidEls = [...document.querySelectorAll("[data-art-avoid]")];
     const measureAvoid = () => {
+        const box = CAN.getBoundingClientRect();
         avoidRects = avoidEls
             .map(el => el.getBoundingClientRect())
             .filter(r => r.width && r.height)
             .map(r => ({
-                x: r.left - AVOID_PAD,
-                y: r.top - AVOID_PAD,
+                x: r.left - box.left - AVOID_PAD,
+                y: r.top - box.top - AVOID_PAD,
                 w: r.width + 2 * AVOID_PAD,
                 h: r.height * (1 + DESCENDER_PAD) + 2 * AVOID_PAD,
             }));
@@ -157,8 +160,9 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
     };
 
     // Cells for grid-based art, read off the page grid: each column split into 4 square cells (5-column layout) or
-    // 2 (2-column layout), stacked down the content height. Gutters and margins stay empty, and so does any cell
-    // touching an avoided rect, so shapes end on cell edges rather than being cut.
+    // 2 (2-column layout), stacked down the content height, keeping those inside the canvas (all of them below md;
+    // columns 4–5 from md). Gutters and margins stay empty, and so does any cell touching an avoided rect, so shapes
+    // end on cell edges rather than being cut.
     let grid = { size: 90, xs: [] as number[], ys: [] as number[] };
     let artCells = { size: 90, list: [] as [number, number][] };
     const rebuildFreeCells = () => {
@@ -173,10 +177,12 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         const main = document.querySelector("main");
         if (!main) return;
         const cs = getComputedStyle(main);
+        const box = CAN.getBoundingClientRect();
         const cols = cs.gridTemplateColumns.split(" ").map(parseFloat);
         const gap = parseFloat(cs.columnGap);
         const perColumn = cols.length >= 5 ? 4 : 2;
         const size = cols[0] / perColumn;
+        const inside = (v: number, origin: number, extent: number) => v >= origin - .5 && v + size <= origin + extent + .5;
         const xs: number[] = [];
         let left = parseFloat(cs.paddingLeft);
         for (const w of cols) {
@@ -186,9 +192,19 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         const ys: number[] = [];
         const bottom = main.clientHeight - parseFloat(cs.paddingBottom);
         for (let top = parseFloat(cs.paddingTop); top + size <= bottom + .5; top += size) ys.push(top);
-        grid = { size, xs, ys };
+        grid = {
+            size,
+            xs: xs.filter(x => inside(x, box.left, box.width)).map(x => x - box.left),
+            ys: ys.filter(y => inside(y, box.top, box.height)).map(y => y - box.top),
+        };
         rebuildFreeCells();
+        // From md, columns 4–5 (from column 4's left edge to the canvas's right) are tinted.
+        if (cols.length >= 5) {
+            const x = parseFloat(cs.paddingLeft) + 3 * (cols[0] + gap) - box.left;
+            tintRect = { x, y: 0, w: box.width - x, h: box.height };
+        } else tintRect = null;
     };
+    let tintRect: { x: number, y: number, w: number, h: number } | null = null;
     measureCells();
     measureAvoid();
     safeAddEventListener("resize", measureCells);
@@ -226,12 +242,31 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         warp,
         cells: () => artCells,
         clearance,
+        ink: getComputedStyle(CAN).color,
     });
+
+    // Recolour whatever the art drew inside tintRect, keeping its alpha: source-atop paints only over existing pixels.
+    // This loop starts after the art's, so each frame its callback runs after the art has drawn.
+    const tint = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+    const ctx = CAN.getContext("2d")!;
+    let tintFrame = 0;
+    const recolour = () => {
+        if (tintRect) {
+            ctx.save();
+            ctx.globalCompositeOperation = "source-atop";
+            ctx.fillStyle = tint;
+            ctx.fillRect(tintRect.x, tintRect.y, tintRect.w, tintRect.h);
+            ctx.restore();
+        }
+        tintFrame = requestAnimationFrame(recolour);
+    };
+    recolour();
 
     return function cleanup() {
         cleanup_fonc();
         cleanupEventListeners();
         avoidObserver.disconnect();
         cancelAnimationFrame(lensFrame);
+        cancelAnimationFrame(tintFrame);
     };
 }

@@ -1,6 +1,6 @@
 import { createNoise3D } from 'simplex-noise';
 
-export default function lines2({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, cells}){
+export default function lines2({canvas, safeAddEventListener, getwinsize, isVisible, transition, warp, cells, ink}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -26,7 +26,7 @@ export default function lines2({canvas, safeAddEventListener, darkmode, getwinsi
             return requestAnimationFrame(draw);
 
         ctx.clearRect(0, 0, can.width, can.height);
-        ctx.strokeStyle = darkmode ? "white" : "black";
+        ctx.strokeStyle = ink;
         const T = Date.now();
         const { size: SIZE, list } = cells();
 

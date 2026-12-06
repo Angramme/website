@@ -1,6 +1,6 @@
 
 
-export default function lines({canvas, safeAddEventListener, darkmode, getwinsize, isVisible, transition, warp, cells}){
+export default function lines({canvas, safeAddEventListener, getwinsize, isVisible, transition, warp, cells, ink}){
     const render_scale = .8;
     const can = canvas;
     const ctx = can.getContext("2d");
@@ -27,7 +27,7 @@ export default function lines({canvas, safeAddEventListener, darkmode, getwinsiz
         const Y = can.height* (.5+.5*Math.cos(T*.00069));
         const { size: SIZE, list } = cells();
 
-        ctx.strokeStyle = darkmode ? "white" : "black";
+        ctx.strokeStyle = ink;
 
         for(const [left, top] of list){
             const x = left+.5*SIZE;
