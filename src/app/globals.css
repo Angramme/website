@@ -25,9 +25,6 @@
   --row: calc((100dvh - 2 * var(--margin) - 9 * var(--gap)) / 10);
   --col: calc((100vw - 2 * var(--margin) - var(--gap)) / 2);
   --title: min(calc(var(--row) / 0.71), calc((2 * var(--col) + var(--gap)) / 5.122));
-  /* How far text under the name drops below its row line to clear the name's descenders (0.15em), which can hang
-     past the gutter: the overflow plus a hairline, or nothing. */
-  --below-title: max(0px, calc(var(--title) * 0.15 - var(--gap) + 0.25rem));
 }
 @media (min-width: 768px) {
   .page-grid {
