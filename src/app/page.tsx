@@ -32,9 +32,9 @@ export default function Home() {
       {/* The photo fills one column by two rows exactly, so all four of its edges sit on grid lines. */}
       <Halftone data-art-avoid className="row-start-4 row-span-2 md:row-start-5 md:row-span-2 col-start-1 md:col-start-3 w-full h-full text-[var(--foreground)]" src={mePic} alt="me" focusY={0.2} />
 
-      {/* From md: one list in column 1, contact then creative code, on --line steps so the first and fifth links hang
-          from the tops of rows 5 and 6. */}
-      <nav className="row-start-7 row-span-4 md:row-start-5 md:row-span-2 col-span-2 md:col-start-1 md:col-span-1 grid grid-cols-subgrid grid-rows-subgrid md:grid-rows-[repeat(8,var(--line))] md:gap-y-0 md:grid-flow-col [&>*]:self-start [&>*]:justify-self-start text-xl md:text-[length:var(--link)] whitespace-nowrap">
+      {/* From md: column 1 split in two, contact then creative code, four links each on --line steps, so the first and
+          third links of each hang from the tops of rows 5 and 6. */}
+      <nav className="row-start-7 row-span-4 md:row-start-5 md:row-span-2 col-span-2 md:col-start-1 md:col-span-1 grid grid-cols-subgrid grid-rows-subgrid md:grid-cols-2 md:grid-rows-[repeat(4,var(--line))] md:gap-x-[var(--gap)] md:gap-y-0 md:grid-flow-col [&>*]:self-start [&>*]:justify-self-start text-xl md:text-[length:var(--caption)] whitespace-nowrap">
         <Llink href={'https://docs.google.com/viewer?url=https://github.com/Angramme/cv/raw/refs/heads/main/CV_OZIEBLOWSKI.pdf'} target="_blank">CV</Llink>
         <Llink href='https://www.linkedin.com/in/kacper-ozieblowski/' target="_blank">LinkedIn</Llink>
         <EmailShower />
