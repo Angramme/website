@@ -31,7 +31,7 @@ export default function DisplayArt() {
         return () => clearInterval(interval);
     }, []);
 
-    // The art draws in the canvas's text colour.
+    // The art draws in the canvas's text colour, then each column is recoloured in its own (see runArt).
     return <Canvas
         script={runArt}
         args={{ func: ART[artpiece], duration }}
@@ -149,7 +149,16 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
             ys: ys.filter(y => inside(y, box.top, box.height)).map(y => y - box.top),
         };
         rebuildFreeCells();
+        // The column colour bands (see --columns in globals.css), in canvas px: each column to the middle of the gutter
+        // after it, the first and last out to the canvas's edges.
+        const colours = cols.map((_, k) => cs.getPropertyValue(`--c${k + 1}`).trim());
+        bands = cols.map((w, k) => {
+            const from = k === 0 ? 0 : parseFloat(cs.paddingLeft) + k * (w + gap) - gap / 2 - box.left;
+            const to = k === cols.length - 1 ? box.width : parseFloat(cs.paddingLeft) + (k + 1) * (w + gap) - gap / 2 - box.left;
+            return { x: from, w: to - from, colour: colours[k] };
+        });
     };
+    let bands: { x: number, w: number, colour: string }[] = [];
     measureCells();
     measureAvoid();
     safeAddEventListener("resize", measureCells);
@@ -190,10 +199,27 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
         ink: getComputedStyle(CAN).color,
     });
 
+    // Recolour whatever the art drew in each column band, keeping its alpha (source-atop paints only over existing
+    // pixels). This loop starts after the art's, so each frame its callback runs after the art has drawn.
+    const ctx = CAN.getContext("2d")!;
+    let bandFrame = 0;
+    const recolour = () => {
+        ctx.save();
+        ctx.globalCompositeOperation = "source-atop";
+        for (const b of bands) {
+            ctx.fillStyle = b.colour;
+            ctx.fillRect(b.x, 0, b.w, CAN.height);
+        }
+        ctx.restore();
+        bandFrame = requestAnimationFrame(recolour);
+    };
+    recolour();
+
     return function cleanup() {
         cleanup_fonc();
         cleanupEventListeners();
         avoidObserver.disconnect();
         cancelAnimationFrame(lensFrame);
+        cancelAnimationFrame(bandFrame);
     };
 }
