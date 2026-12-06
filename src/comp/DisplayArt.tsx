@@ -51,10 +51,10 @@ function Controls({ left, right, name }: { left: () => void, right: () => void, 
         }
     }, [shuffleOn, right]);
 
-    // Grid item of the page: column 5, row 1. Icons sit in the cell's top-right corner; the art's name
-    // hangs from the cell's vertical middle.
-    return <div className="hidden md:block relative col-start-5 row-start-1 text-[length:var(--small)] text-[var(--art)]">
-        <div className="absolute top-0 right-0 flex gap-[1em] bg-[var(--background)]">
+    // Grid item of the page: column 5, row 1, cleared of art. Icons sit in the field's top-right corner; the art's name
+    // stands on the field's bottom line, flush left.
+    return <div className="hidden md:block relative col-start-5 row-start-1 text-[length:var(--small)] text-[var(--art)] bg-[var(--background)]">
+        <div className="absolute top-0 right-0 flex gap-[1em]">
             <IconButton
                 icon={shuffleOn ? "pause" : "play"}
                 title={shuffleOn ? "shuffling - click to pause" : "paused - click to resume shuffling"}
@@ -62,7 +62,7 @@ function Controls({ left, right, name }: { left: () => void, right: () => void, 
             <IconButton icon="prev" title="previous animation" onClick={left} />
             <IconButton icon="next" title="next animation" onClick={right} />
         </div>
-        <div className="absolute top-1/2 right-0 bg-[var(--background)] [text-box:trim-both_cap_alphabetic]">
+        <div className="absolute bottom-0 left-0 [text-box:trim-both_cap_alphabetic]">
             {name}
         </div>
     </div>;
