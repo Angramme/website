@@ -97,6 +97,22 @@ function runArt(CAN: HTMLCanvasElement, { func }: { func: Runner }) {
                 w: r.width + 2 * AVOID_PAD,
                 h: r.height * (1 + DESCENDER_PAD) + 2 * AVOID_PAD,
             }));
+        // From md, parts of the page's margin stay bare too: the whole left margin, the top margin over columns 1–3 and
+        // the bottom margin under column 1, framing the text side. Unpadded, so the cells beside them stay free.
+        const main = document.querySelector("main");
+        if (md && main) {
+            const cs = getComputedStyle(main);
+            const m = main.getBoundingClientRect();
+            const col = parseFloat(cs.gridTemplateColumns), gap = parseFloat(cs.columnGap);
+            const left = m.left - box.left, top = m.top - box.top;
+            const padL = parseFloat(cs.paddingLeft), padT = parseFloat(cs.paddingTop), padB = parseFloat(cs.paddingBottom);
+            const columnsEnd = (k: number) => padL + k * col + (k - 1) * gap;
+            avoidRects.push(
+                { x: left, y: top, w: padL, h: m.height },
+                { x: left, y: top, w: columnsEnd(3), h: padT },
+                { x: left, y: top + m.height - padB, w: columnsEnd(1), h: padB },
+            );
+        }
         rebuildFreeCells();
     };
     // Signed distance (canvas px) from a point to the nearest avoided rect: negative inside one.
