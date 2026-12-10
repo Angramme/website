@@ -15,7 +15,7 @@ export default function Home() {
       <GridOverlay />
 
       {/* The art keeps clear of everything marked data-art-avoid (see DisplayArt), so text needs no box behind it. */}
-      <p data-art-avoid className="row-start-3 md:row-start-4 col-span-full md:col-span-2 self-start w-fit md:whitespace-nowrap text-xs md:text-[length:var(--caption)] leading-[1.3] text-[var(--foreground)] md:text-[var(--art)] [text-box:trim-both_cap_alphabetic]">
+      <p data-art-avoid className="row-start-3 md:row-start-4 col-span-full md:col-span-2 md:col-start-1 self-start w-fit md:whitespace-nowrap text-xs md:text-[length:var(--caption)] leading-[1.3] text-[var(--foreground)] md:text-[var(--art)] [text-box:trim-both_cap_alphabetic]">
         Founding engineer at Attention Engineering. <br className="max-md:hidden" />
         Prev. Citadel, Optiver, IBM Research. <br className="max-md:hidden" />
         CS MSc, ETH Zürich. <br className="max-md:hidden" />
@@ -29,6 +29,11 @@ export default function Home() {
 
       {/* From md, columns 1–2 of row 3 stay empty, a pause between the name and the caption: the art keeps clear of it. */}
       <div data-art-avoid="md" aria-hidden className="hidden md:block row-start-3 col-start-1 col-span-2" />
+      {/* Likewise the rest of rows 1–2 under each name line and of row 4 under the caption (between it and the links),
+          wherever a tall row leaves room below the text. */}
+      <div data-art-avoid="md exact" aria-hidden className="hidden md:block row-start-1 col-start-1 col-span-3" />
+      <div data-art-avoid="md exact" aria-hidden className="hidden md:block row-start-2 col-start-1 col-span-2" />
+      <div data-art-avoid="md exact" aria-hidden className="hidden md:block row-start-4 col-start-1 col-span-2" />
       {/* And the first quarter of column 4 in row 1 (the art's first column of cells there). */}
       <div data-art-avoid="md exact" aria-hidden className="hidden md:block row-start-1 col-start-4 w-1/4" />
 
